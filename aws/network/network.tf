@@ -7,11 +7,12 @@ resource "aws_vpc" "vpc" {
 }
 
 resource "aws_subnet" "subnet" {
+  count      = 3
   vpc_id     = aws_vpc.vpc.id
-  cidr_block = var.cidr_subnet
+  cidr_block = "10.0.${count.index}.0/24"
 
   tags = {
-    Name = "subnet-${var.environment}"
+    Name = "subnet-${count.index}-${var.environment}"
   }
 }
 
@@ -36,8 +37,9 @@ resource "aws_route_table" "route_table" {
   }
 }
 
-resource "aws_route_table_association" "route_table_association" {
-  subnet_id      = aws_subnet.subnet.id
+resource "aws_route_table_association" "rta" {
+  count          = 3
+  subnet_id      = aws_subnet.subnet[count.index].id
   route_table_id = aws_route_table.route_table.id
 }
 

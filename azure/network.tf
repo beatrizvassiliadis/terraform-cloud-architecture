@@ -1,7 +1,9 @@
 resource "azurerm_public_ip" "public_ip" {
-  name                = "public-ip-terraform-${var.environment}"
-  resource_group_name = azurerm_resource_group.resource_group.name
-  location            = var.location
+  for_each = var.location
+
+  name                = "public-ip-terraform-${var.environment}-${each.key}"
+  resource_group_name = azurerm_resource_group.resource_group[each.key].name
+  location            = each.value
   allocation_method   = "Static"
   sku                 = "Standard"
 
@@ -9,9 +11,11 @@ resource "azurerm_public_ip" "public_ip" {
 }
 
 resource "azurerm_network_security_group" "nsg" {
-  name                = "nsg-terraform-${var.environment}"
-  location            = var.location
-  resource_group_name = azurerm_resource_group.resource_group.name
+  for_each = var.location
+
+  name                = "nsg-terraform-${var.environment}-${each.key}"
+  location            = each.value
+  resource_group_name = azurerm_resource_group.resource_group[each.key].name
 
   security_rule {
     name                       = "SSH"
@@ -29,6 +33,8 @@ resource "azurerm_network_security_group" "nsg" {
 }
 
 resource "azurerm_subnet_network_security_group_association" "snsga" {
-  subnet_id                 = module.network.vnet_subnets[0]
-  network_security_group_id = azurerm_network_security_group.nsg.id
+  for_each = var.location
+
+  subnet_id                 = module.network[each.key].vnet_subnets[0]
+  network_security_group_id = azurerm_network_security_group.nsg[each.key].id
 }

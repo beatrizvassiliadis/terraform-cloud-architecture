@@ -8,17 +8,29 @@ terraform {
     }
   }
 
-
+  /*
   backend "s3" {
     bucket = "terraform-state"
     key    = "aws-vm-local-modules/terraform.tfstate"
     region = "eu-north-1"
   }
-
+  */
 }
 
 provider "aws" {
   region = "eu-north-1"
+
+  default_tags {
+    tags = {
+      owner      = "Beatriz Vassiliadis"
+      managed_by = "Terraform"
+    }
+  }
+}
+
+provider "aws" {
+  alias  = "frankfurt"
+  region = "eu-central-1"
 
   default_tags {
     tags = {
@@ -35,3 +47,20 @@ module "network" {
   cidr_subnet = "10.0.1.0/24"
   environment = var.environment
 }
+
+resource "aws_s3_bucket" "bucket" {
+  bucket = "bucket-north-2026"
+}
+
+
+resource "aws_s3_bucket" "bucket_frankfurt" {
+  provider   = aws.frankfurt
+  bucket     = "bucket-frankfurt-2026"
+  depends_on = [aws_s3_bucket.bucket]
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [tags]
+  }
+}
+
