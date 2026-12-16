@@ -64,3 +64,16 @@ resource "aws_s3_bucket" "bucket_frankfurt" {
   }
 }
 
+variable "enable_backup" {
+  description = "Enable or disable the creation of the backup S3 bucket"
+  type        = bool
+  default     = true
+}
+
+
+resource "aws_s3_bucket" "backup" {
+  count  = var.enable_backup ? 1 : 0
+  bucket = "bucket-backup-${var.environment}"
+}
+
+

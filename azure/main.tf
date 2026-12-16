@@ -12,7 +12,7 @@ terraform {
     resource_group_name  = "rg-terraform-state"
     storage_account_name = "beatrizterraformstate"
     container_name       = "tfstate"
-    key                  = "azure-vm-remote-modules/terraform.tfstate"
+    key                  = "for-expression/terraform.tfstate"
   } */
 }
 

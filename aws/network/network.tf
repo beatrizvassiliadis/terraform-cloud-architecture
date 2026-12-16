@@ -45,15 +45,18 @@ resource "aws_route_table_association" "rta" {
 
 resource "aws_security_group" "security_group" {
   name        = "security-group-terraform"
-  description = "Allow SSH inbound traffic and all outbound traffic"
+  description = "Allow inbound traffic on specified ports and all outbound traffic"
   vpc_id      = aws_vpc.vpc.id
 
-  ingress {
-    description = "SSH"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+  dynamic "ingress" {
+    for_each = var.ingress_ports
+    content {
+      description = "Allow port ${ingress.value}"
+      from_port   = ingress.value
+      to_port     = ingress.value
+      protocol    = "tcp"
+      cidr_blocks = ["0.0.0.0/0"]
+    }
   }
 
   egress {
@@ -67,3 +70,4 @@ resource "aws_security_group" "security_group" {
     Name = "security-group-${var.environment}"
   }
 }
+

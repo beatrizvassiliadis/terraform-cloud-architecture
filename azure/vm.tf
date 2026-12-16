@@ -59,5 +59,7 @@ resource "azurerm_linux_virtual_machine" "vm" {
     version   = "latest"
   }
 
-  tags = local.common_tags
+  tags = merge(local.common_tags, {
+    Name = "vm-terraform-${var.environment}-${each.key}"
+  })
 }
