@@ -23,18 +23,3 @@ provider "azurerm" {
     }
   }
 }
-
-module "network" {
-  source   = "Azure/network/azurerm"
-  version  = "5.2.0"
-  for_each = var.location
-
-  resource_group_name = azurerm_resource_group.resource_group[each.key].name
-  use_for_each        = true
-  subnet_names        = ["subnet-${var.environment}"]
-  vnet_name           = "vnet-${var.environment}-${each.key}"
-  tags                = local.common_tags
-
-  depends_on = [azurerm_resource_group.resource_group]
-}
-

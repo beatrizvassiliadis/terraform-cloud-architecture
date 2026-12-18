@@ -16,7 +16,7 @@ resource "azurerm_network_interface" "nic" {
 
   ip_configuration {
     name                          = "ipconfig1-${var.environment}"
-    subnet_id                     = module.network[each.key].vnet_subnets[0]
+    subnet_id                     = azurerm_subnet.subnet[each.key].id
     private_ip_address_allocation = "Dynamic"
     public_ip_address_id          = azurerm_public_ip.public_ip[each.key].id
   }
