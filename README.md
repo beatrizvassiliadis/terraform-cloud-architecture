@@ -1,6 +1,6 @@
 # Terraform Multi-Cloud Architecture (AWS & Azure)
 
-[![Terraform CI/CD Pipeline](https://github.com)](https://github.com)
+[![Terraform CI/CD Pipeline](https://github.com/beatrizvassiliadis/terraform-cloud-architecture/actions/workflows/terraform.yml/badge.svg)](https://github.com/beatrizvassiliadis/terraform-cloud-architecture/actions/workflows/terraform.yml)
 
 Production-oriented Infrastructure as Code (IaC) portfolio repository demonstrating multi-cloud provisioning across **Amazon Web Services (AWS)** and **Microsoft Azure** using **Terraform**, modular architecture, advanced HCL expressions, and automated CI validation via **GitHub Actions**.
 
