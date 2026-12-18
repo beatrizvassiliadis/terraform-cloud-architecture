@@ -1,5 +1,5 @@
 resource "aws_key_pair" "key" {
-  key_name   = "aws-key-${var.environment}"
+  key_name   = "aws-key-${terraform.workspace}"
   public_key = file("~/.ssh/id_rsa_azure.pub")
 }
 
@@ -22,6 +22,6 @@ resource "aws_instance" "vm" {
   associate_public_ip_address = true
 
   tags = {
-    Name = "vm-${var.environment}"
+    Name = "vm-${terraform.workspace}"
   }
 }

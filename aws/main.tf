@@ -6,6 +6,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+    time = {
+      source  = "hashicorp/time"
+      version = "~> 0.11"
+    }
   }
 
   /*
@@ -45,18 +49,27 @@ module "network" {
 
   cidr_vpc    = "10.0.0.0/16"
   cidr_subnet = "10.0.1.0/24"
-  environment = var.environment
+  environment = terraform.workspace
 }
+
+data "aws_caller_identity" "current" {}
+
+data "aws_region" "current" {}
 
 resource "aws_s3_bucket" "bucket" {
-  bucket = "bucket-north-2026"
+  bucket = "bucket-${data.aws_region.current.name}-${data.aws_caller_identity.current.account_id}-${terraform.workspace}"
 }
 
+
+resource "time_sleep" "wait_10_seconds" {
+  depends_on      = [aws_s3_bucket.bucket]
+  create_duration = "10s"
+}
 
 resource "aws_s3_bucket" "bucket_frankfurt" {
   provider   = aws.frankfurt
-  bucket     = "bucket-frankfurt-2026"
-  depends_on = [aws_s3_bucket.bucket]
+  bucket     = "bucket-frankfurt-${data.aws_caller_identity.current.account_id}-${terraform.workspace}"
+  depends_on = [time_sleep.wait_10_seconds]
 
   lifecycle {
     prevent_destroy = true
@@ -73,7 +86,13 @@ variable "enable_backup" {
 
 resource "aws_s3_bucket" "backup" {
   count  = var.enable_backup ? 1 : 0
-  bucket = "bucket-backup-${var.environment}"
+  bucket = "bucket-backup-${terraform.workspace}"
+
+  provisioner "local-exec" {
+    command = "echo 'Bucket ${aws_s3_bucket.bucket.bucket} ready in workspace ${terraform.workspace}'"
+  }
 }
+
+
 
 
