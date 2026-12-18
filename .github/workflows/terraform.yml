@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
         working-directory: [ "aws", "azure", "multicloud" ]
 
@@ -39,9 +40,3 @@ jobs:
 
       - name: Terraform Validate
         run: terraform validate
-
-
-    strategy:
-      fail-fast: false
-      matrix:
-        working-directory: [ "aws", "azure", "multicloud" ]
