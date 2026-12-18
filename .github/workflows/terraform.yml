@@ -32,6 +32,11 @@ jobs:
         with:
           terraform_version: "1.9.8"
 
+      - name: Generate temporary SSH key for CI
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa_azure -N ""
+
       - name: Terraform Format Check
         run: terraform fmt -check -recursive
 
